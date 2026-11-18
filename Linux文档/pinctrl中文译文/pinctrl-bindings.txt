@@ -1,0 +1,111 @@
+设备树通用 pinctrl binding（中文译文）
+======================================
+
+本文翻译自工作区 Linux v6.17.7 的
+``Documentation/devicetree/bindings/pinctrl/pinctrl-bindings.txt``。
+函数、属性及节点标识保留英文，便于与源码和设备树对照。
+
+原文：`pinctrl-bindings.txt <../../linux-6.17.7/Documentation/devicetree/bindings/pinctrl/pinctrl-bindings.txt>`_.
+
+简介
+----
+
+用于控制引脚复用或配置参数（如上拉/下拉、三态、驱动强度等）的硬件模块称为
+**pin controller**。每个 pin controller 都应像其他硬件模块一样，在设备树中
+表示为一个节点。
+
+受到 pin 配置影响的硬件模块称为**客户端设备（client device）**。每个客户端
+设备同样应在设备树中表示为一个节点。
+
+为了使客户端正常工作，pin controller 需要为其设置特定的引脚配置。有些设备
+只需一套静态配置，例如初始化时设置；另一些设备需要运行时重新配置，例如
+设备空闲时把引脚切换到三态。因此客户端可以定义一组有名称的状态。状态的
+数量和名称由该客户端设备自己的 binding 决定。
+
+通用 pinctrl binding 为客户端设备提供基础设施，将状态名称映射到该状态需要
+的引脚配置。
+
+pin controller 自身也可以作为自己的客户端。例如 pin controller 驱动加载时，
+它可以设置自身的 ``active`` 状态。这样可以把整块板子的静态引脚配置集中放在
+一个位置，而无需分散到多个客户端节点。是否采用这种组织方式，取决于具体
+binding 和板级设备树设计。
+
+客户端设备
+----------
+
+每个客户端设备都为 pin state 分配一个整数 ID，从 0 开始连续编号。每个 ID
+对应一个属性，用于定义该状态的引脚配置。状态也可以有名称；使用名称时，需
+额外提供属性把名称映射到整数 ID。
+
+客户端自己的 binding 决定设备树节点必须定义哪些状态，以及要求提供状态 ID
+还是状态名称。
+
+必需属性：
+
+``pinctrl-0``
+    phandle 列表，每个 phandle 指向一个 pin 配置节点。这些配置节点必须是其
+    所配置 pin controller 的子节点。列表可以有多个成员，以配置多个控制器，
+    也可以由同一控制器的多个节点共同组成一个状态。
+
+    有时状态可以为空。例如同一个 IP 模块用于没有 pin controller 的 SoC，或
+    当前控制器不影响该硬件模块。如果 IP binding 要求特定状态存在，仍需声明
+    这些状态，但配置列表可以为空。
+
+可选属性：
+
+``pinctrl-1`` 至 ``pinctrl-N``
+    其他状态对应的 phandle 列表，指向 pin controller 内的配置节点。
+
+``pinctrl-names``
+    状态名称列表。列表第 0 项对应状态 ID 0，第 1 项对应状态 ID 1，依此类推。
+
+命名状态示例：
+
+.. code-block:: dts
+
+    device {
+        pinctrl-names = "active", "idle";
+        pinctrl-0 = <&state_0_node_a>;
+        pinctrl-1 = <&state_1_node_a>, <&state_1_node_b>;
+    };
+
+只使用整数状态 ID 时，可以省略 ``pinctrl-names``：
+
+.. code-block:: dts
+
+    device {
+        pinctrl-0 = <&state_0_node_a>;
+        pinctrl-1 = <&state_1_node_a>, <&state_1_node_b>;
+    };
+
+若 binding 要求这些状态存在，但某 SoC 没有 pinctrl 硬件，可以显式声明空状态：
+
+.. code-block:: dts
+
+    device {
+        pinctrl-names = "active", "idle";
+        pinctrl-0 = <>;
+        pinctrl-1 = <>;
+    };
+
+pin controller 设备
+-------------------
+
+具体参阅
+``Documentation/devicetree/bindings/pinctrl/pinctrl.yaml``。
+
+通用 pinmux 节点内容
+-------------------
+
+具体参阅
+``Documentation/devicetree/bindings/pinctrl/pinmux-node.yaml``。
+
+通用 pin 配置节点内容
+--------------------
+
+具体参阅
+``Documentation/devicetree/bindings/pinctrl/pincfg-node.yaml``。pinmux 与 pinconf
+子节点包含哪些属性，仍应以对应 SoC 的 binding schema 为准。
+
+Rockchip 示例还需查阅
+``Documentation/devicetree/bindings/pinctrl/rockchip,pinctrl.yaml``。
