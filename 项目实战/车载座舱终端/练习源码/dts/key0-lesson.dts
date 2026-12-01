@@ -1,0 +1,3 @@
+#include "reference/imx6ull-14x14-evk.dts"
+#include "key0-practice.dtsi"
+&gpio_key {status = "disable";};

@@ -1,0 +1,19 @@
+/*
+ * Copyright (C) 2016 Freescale Semiconductor, Inc.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/input/input.h>
+/{
+	alpha_key:key{
+		compatible = "study,alpha-key";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_gpio_keys>;
+		key-gpios = <&gpio1 18 GPIO_ACTIVE_LOW>;
+		linux,code = <KEY_ENTER>;
+		status = "okay";
+	};
+};
