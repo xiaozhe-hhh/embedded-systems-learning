@@ -9,6 +9,12 @@
 | [自己写的驱动](练习源码/driver/alpha_key.c) | 先读 `alpha_key_probe()`，找到 GPIO 的申请、中断号的映射及线程的注册。再读 `alpha_key_irq_thread()`，看中断发生后如何采样。 |
 | [模块 Makefile](练习源码/driver/Makefile) | `obj-m` 指定要生成的外部模块。 |
 
+## 跟一遍回调的参数
+
+`alpha_key_probe()` 用 `devm_kzalloc()` 为当前按键分配一份 `struct alpha_key`，把键码放入 `key->code`，把 GPIO 描述符放入 `key->gpio`。第 57–59 行注册中断时，第四个参数指定线程函数 `alpha_key_irq_thread`，最后一个参数传入同一个 `key`。
+
+边沿中断唤醒线程后，第 18 行的 `struct alpha_key *key = data;` 取回该指针，第 19 行从 `key->gpio` 读取逻辑状态。键码 28 来自设备树，在按下和松开时都相同。日志中的 `pressed` 才是线程当次的采样结果。参照[项目代码流程图](../../每日记录/配图/2026-12-01/设备树与驱动/06-从设备树到KEY0中断回调.png)沿箭头复述。
+
 ## 怎样编译
 
 模块需要已配置的教程内核源码与构建产物、ARM 交叉工具链。打开 Ubuntu Bash，在本目录下执行下面的命令。内核路径按实际安装位置调整。
